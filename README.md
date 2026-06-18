@@ -1,0 +1,2 @@
+# tadarus-kami
+Tadarus Tracker
