@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Al-Qur'an Sandi & Fitroh</title>
+    
+    <!-- Google Fonts: Inter & Amiri (for Islamic Touch) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- AlpineJS for reactive frontend state management -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- FontAwesome for beautiful modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sage: {
+                            50: '#f4f7f4',
+                            100: '#e6ede6',
+                            200: '#cfe0cf',
+                            300: '#a7c2a7',
+                            400: '#7ba07b',
+                            500: '#5c805c',
+                            600: '#476647',
+                            700: '#3a523a',
+                            800: '#304230',
+                            900: '#273627',
+                            950: '#141e14',
+                        },
+                        warm: {
+                            50: '#fdfbf7',
+                            100: '#f9f5eb',
+                            200: '#f0e6d2',
+                            300: '#e1cea9',
+                            400: '#cfb17d',
+                            500: '#be9657',
+                            600: '#ad7f42',
+                            700: '#906434',
+                            800: '#754f2c',
+                            900: '#5f3f26',
+                            950: '#332012',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        /* Custom smooth scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #1a231f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #3a523a;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Print styling for elegant PDF exports */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .print-page-break {
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+
+<body 
+    x-data="quranTrackerApp()" 
+    x-init="initApp()" 
+    :class="{'dark bg-[#111714] text-gray-100': darkMode, 'bg-[#FAF8F5] text-slate-800': !darkMode}"
+    class="min-h-screen font-sans transition-colors duration-300 flex flex-col antialiased selection:bg-sage-200 dark:selection:bg-sage-800"
+>
+
+    <!-- Top Decorative Islamic Pattern Border -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-sage-300 via-warm-400 to-sage-600 no-print"></div>
+
+    <!-- Navigation Header -->
+    <header class="border-b border-sage-100 dark:border-sage-900/40 bg-white/70 dark:bg-[#151D19]/70 backdrop-blur-md sticky top-0 z-40 transition-colors duration-300 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <!-- App Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sage-500 to-warm-400 flex items-center justify-center text-white shadow-md shadow-sage-500/10 dark:shadow-none">
+                    <i class="fa-solid fa-book-quran text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-sage-700 to-warm-600 dark:from-sage-300 dark:to-warm-400 bg-clip-text text-transparent">
+                        Catatan Al-Qur'an
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-sage-400/80 font-medium">Sandi & Fitroh • Tadarus Bersama</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs & Theme Toggle -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto justify-center">
+                <nav class="flex bg-sage-50 dark:bg-[#1a231f] p-1 rounded-xl border border-sage-100 dark:border-sage-900/50">
+                    <button 
+                        @click="activeTab = 'dashboard'" 
+                        :class="activeTab === 'dashboard' ? 'bg-white text-sage-700 dark:bg-sage-800 dark:text-white shadow-sm' : 'text-slate-600 hover:text-sage-700 dark:text-sage-400 dark:hover:text-white'"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-chart-pie text-xs"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button 
+                        @click="activeTab = 'tracker'" 
+                        :class="activeTab === 'tracker' ? 'bg-white text-sage-700 dark:bg-sage-800 dark:text-white shadow-sm' : 'text-slate-600 hover:text-sage-700 dark:text-sage-400 dark:hover:text-white'"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-list-check text-xs"></i>
+                        <span>Tracker</span>
+                    </button>
+                    <button 
+                        @click="activeTab = 'pembagian'" 
+                        :class="activeTab === 'pembagian' ? 'bg-white text-sage-700 dark:bg-sage-800 dark:text-white shadow-sm' : 'text-slate-600 hover:text-sage-700 dark:text-sage-400 dark:hover:text-white'"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-book-open text-xs"></i>
+                        <span>Pembagian</span>
+                    </button>
+                    <button 
+                        @click="activeTab = 'kalender'" 
+                        :class="activeTab === 'kalender' ? 'bg-white text-sage-700 dark:bg-sage-800 dark:text-white shadow-sm' : 'text-slate-600 hover:text-sage-700 dark:text-sage-400 dark:hover:text-white'"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-calendar-days text-xs"></i>
+                        <span>Kalender</span>
+                    </button>
+                    <button 
+                        @click="activeTab = 'riwayat'" 
+                        :class="activeTab === 'riwayat' ? 'bg-white text-sage-700 dark:bg-sage-800 dark:text-white shadow-sm' : 'text-slate-600 hover:text-sage-700 dark:text-sage-400 dark:hover:text-white'"
+                        class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
+                    >
+                        <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+                        <span>Catatan</span>
+                    </button>
+                </nav>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-2">
+                    <!-- Light/Dark Mode Switcher -->
+                    <button 
+                        @click="toggleTheme()" 
+                        class="w-9 h-9 flex items-center justify-center rounded-xl bg-sage-50 hover:bg-sage-100 dark:bg-[#1a231f] dark:hover:bg-[#22302a] text-slate-600 dark:text-sage-300 border border-sage-100 dark:border-sage-900/50 transition-all"
+                        title="Ganti Tema"
+                    >
+                        <i x-show="!darkMode" class="fa-solid fa-moon"></i>
+                        <i x-show="darkMode" class="fa-solid fa-sun" x-cloak></i>
+                    </button>
+
+                    <!-- Export PDF / Print -->
+                    <button 
+                        @click="exportToPDF()" 
+                        class="w-9 h-9 flex items-center justify-center rounded-xl bg-sage-50 hover:bg-sage-100 dark:bg-[#1a231f] dark:hover:bg-[#22302a] text-slate-600 dark:text-sage-300 border border-sage-100 dark:border-sage-900/50 transition-all"
+                        title="Ekspor PDF"
+                    >
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero / Title Banner Section (Always Visible) -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full print-container">
+        
+        <!-- Welcome Hero -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sage-800 to-sage-950 text-white p-6 sm:p-8 md:p-10 shadow-xl mb-8 no-print">
+            <!-- Decorative Vector Elements -->
+            <div class="absolute right-0 top-0 h-full w-1/3 opacity-10 pointer-events-none flex items-center justify-center">
+                <i class="fa-solid fa-kaaba text-[12rem] text-white"></i>
+            </div>
+            <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-warm-400/20 rounded-full blur-3xl"></div>
+            <div class="absolute right-10 top-10 w-32 h-32 bg-sage-400/25 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-warm-500/20 border border-warm-400/30 rounded-full text-warm-300 text-xs font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-star-and-crescent text-[10px]"></i> Program 30 Hari Khatam Bersama
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold font-sans tracking-tight leading-tight">
+                        Catatan Al-Qur'an <span class="text-warm-300 font-serif font-semibold">Sandi & Fitroh</span>
+                    </h2>
+                    <p class="text-sage-200 text-sm sm:text-base md:text-lg max-w-xl font-light italic">
+                        "Bersama menapaki ayat demi ayat menuju keberkahan."
+                    </p>
+                </div>
+
+                <!-- Live Quick Summary Panel in Hero -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/10 flex flex-col items-center justify-center min-w-[160px] text-center self-start md:self-auto shadow-inner">
+                    <span class="text-xs uppercase text-sage-300 font-bold tracking-widest">Hari Ini</span>
+                    <span class="text-4xl font-extrabold text-warm-200 mt-1 mb-1">
+                        Juz <span x-text="getCurrentJuzRunning()">1</span>
+                    </span>
+                    <span class="text-xs text-sage-100 flex items-center gap-1.5 mt-1" x-text="getCurrentDayText()">
+                        <i class="fa-solid fa-circle text-[6px] text-green-400 animate-pulse"></i> Hari ke-1
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Dashboard Dashboard & Analytics -->
+        <div x-show="activeTab === 'dashboard'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+            
+            <!-- Quick Summary Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                
+                <!-- Stat 1: Hari Keberapa -->
+                <div class="bg-white dark:bg-[#151D19] p-4 sm:p-5 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-warm-300 dark:hover:border-warm-700/50 transition-all duration-300">
+                    <div class="absolute -right-4 -bottom-4 text-slate-100 dark:text-[#1c2722] text-6xl font-bold group-hover:scale-110 transition-transform duration-300 pointer-events-none">
+                        <i class="fa-solid fa-calendar"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-sage-400">Hari Ke</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-sage-800 dark:text-white mt-1" x-text="getCurrentDayRunning()">1</h3>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 dark:text-sage-500 mt-2 font-medium">Dari target 30 hari</p>
+                </div>
+
+                <!-- Stat 2: Juz Berjalan -->
+                <div class="bg-white dark:bg-[#151D19] p-4 sm:p-5 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-warm-300 dark:hover:border-warm-700/50 transition-all duration-300">
+                    <div class="absolute -right-4 -bottom-4 text-slate-100 dark:text-[#1c2722] text-6xl font-bold group-hover:scale-110 transition-transform duration-300 pointer-events-none">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-sage-400">Juz Berjalan</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-sage-800 dark:text-white mt-1">Juz <span x-text="getCurrentJuzRunning()">1</span></h3>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 dark:text-sage-500 mt-2 font-medium">1 Juz setiap hari</p>
+                </div>
+
+                <!-- Stat 3: Total Selesai -->
+                <div class="bg-white dark:bg-[#151D19] p-4 sm:p-5 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-warm-300 dark:hover:border-warm-700/50 transition-all duration-300">
+                    <div class="absolute -right-4 -bottom-4 text-slate-100 dark:text-[#1c2722] text-6xl font-bold group-hover:scale-110 transition-transform duration-300 pointer-events-none">
+                        <i class="fa-solid fa-square-check"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-sage-400">Total Selesai</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-sage-800 dark:text-white mt-1"><span x-text="getTotalJuzFinished()">0</span> Juz</h3>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 dark:text-sage-500 mt-2 font-medium">Telah dibaca lengkap</p>
+                </div>
+
+                <!-- Stat 4: Persentase -->
+                <div class="bg-white dark:bg-[#151D19] p-4 sm:p-5 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-warm-300 dark:hover:border-warm-700/50 transition-all duration-300">
+                    <div class="absolute -right-4 -bottom-4 text-slate-100 dark:text-[#1c2722] text-6xl font-bold group-hover:scale-110 transition-transform duration-300 pointer-events-none">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-sage-400">Persentase</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-sage-800 dark:text-white mt-1"><span x-text="getCompletionPercent()">0</span>%</h3>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 dark:text-sage-500 mt-2 font-medium">Progres menuju khatam</p>
+                </div>
+
+                <!-- Stat 5: Sisa Hari -->
+                <div class="col-span-2 lg:col-span-1 bg-white dark:bg-[#151D19] p-4 sm:p-5 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col justify-between relative overflow-hidden group hover:border-warm-300 dark:hover:border-warm-700/50 transition-all duration-300">
+                    <div class="absolute -right-4 -bottom-4 text-slate-100 dark:text-[#1c2722] text-6xl font-bold group-hover:scale-110 transition-transform duration-300 pointer-events-none">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-sage-400">Sisa Hari</span>
+                        <h3 class="text-2xl sm:text-3xl font-extrabold text-sage-800 dark:text-white mt-1"><span x-text="getDaysLeft()">30</span> Hari</h3>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-slate-400 dark:text-sage-500 mt-2 font-medium">Menuju Khatam Al-Qur'an</p>
+                </div>
+            </div>
+
+            <!-- Global Progress Bar Card -->
+            <div class="bg-white dark:bg-[#151D19] rounded-2xl p-6 border border-sage-100 dark:border-sage-900/50 shadow-sm space-y-4">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bars-progress text-sage-500"></i> Progres Khatam Keseluruhan
+                        </h4>
+                        <p class="text-xs text-slate-400 dark:text-sage-500 mt-0.5">Akumulasi kerja sama tadarus Sandi & Fitroh</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs px-2.5 py-1 bg-sage-50 dark:bg-[#1d2723] text-sage-600 dark:text-sage-300 font-semibold rounded-lg border border-sage-100 dark:border-sage-800/40" x-text="'Selesai: ' + getTotalJuzFinished() + ' / 30 Juz'"></span>
+                        <span class="text-lg font-black text-sage-600 dark:text-sage-400" x-text="getCompletionPercent() + '%'"></span>
+                    </div>
+                </div>
+
+                <!-- Interactive Progress Track -->
+                <div class="relative w-full h-4 bg-sage-50 dark:bg-[#1a231f] rounded-full overflow-hidden border border-sage-100 dark:border-sage-900/30">
+                    <!-- Progress Bar (Animate with style binding) -->
+                    <div 
+                        class="absolute left-0 top-0 h-full bg-gradient-to-r from-sage-400 via-sage-600 to-warm-500 rounded-full transition-all duration-1000 ease-out"
+                        :style="`width: ${getCompletionPercent()}%`"
+                    ></div>
+                    <!-- Diagonal stripes pattern for depth -->
+                    <div class="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.15)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.15)_50%,rgba(255,255,255,0.15)_75%,transparent_75%,transparent)] bg-[length:1rem_1rem] animate-[shimmer_20s_linear_infinite]"></div>
+                </div>
+
+                <!-- Individual Progress Contribution -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-sage-900/30">
+                    
+                    <!-- Sandi's Contribution -->
+                    <div class="bg-sage-50/50 dark:bg-[#1a231f]/40 p-3 rounded-xl border border-sage-100/50 dark:border-sage-900/30 flex justify-between items-center">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center text-sage-600 dark:text-sage-300 font-bold text-sm">S</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-700 dark:text-sage-300">Tadarus Sandi</h5>
+                                <p class="text-[10px] text-slate-400 dark:text-sage-500" x-text="getSandiStatsText()"></p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-bold text-sage-700 dark:text-sage-300" x-text="getSandiPercentage() + '%'">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Fitroh's Contribution -->
+                    <div class="bg-sage-50/50 dark:bg-[#1a231f]/40 p-3 rounded-xl border border-sage-100/50 dark:border-sage-900/30 flex justify-between items-center">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-warm-100 dark:bg-warm-900/50 flex items-center justify-center text-warm-600 dark:text-warm-300 font-bold text-sm">F</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-700 dark:text-sage-300">Tadarus Fitroh</h5>
+                                <p class="text-[10px] text-slate-400 dark:text-sage-500" x-text="getFitrohStatsText()"></p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-bold text-warm-600 dark:text-warm-400" x-text="getFitrohPercentage() + '%'">0%</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Quick Info Quote Card -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Instruction Card -->
+                <div class="md:col-span-2 bg-gradient-to-r from-warm-50 to-warm-100 dark:from-[#1b221d] dark:to-[#171d19] p-6 rounded-2xl border border-warm-200/50 dark:border-sage-900/40 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-semibold text-warm-600 dark:text-warm-400 uppercase tracking-wide">Petunjuk Penggunaan</span>
+                        <h4 class="text-lg font-extrabold text-slate-800 dark:text-white mt-1 mb-2">Sistem Pembagian Tadarus Bersama</h4>
+                        <p class="text-sm text-slate-600 dark:text-sage-400 leading-relaxed font-light">
+                            Setiap hari diatur agar Sandi dan Fitroh masing-masing membaca <strong class="text-sage-700 dark:text-sage-300">setengah juz (sekitar 10 halaman)</strong>. Saat Sandi dan Fitroh mencentang kotak selesai pada tracker harian, status Juz tersebut akan dianggap lengkap dan terhitung otomatis ke dalam total progres khatam Anda.
+                        </p>
+                    </div>
+                    <div class="flex gap-4 mt-4 pt-4 border-t border-warm-200/40 dark:border-sage-900/20">
+                        <button @click="activeTab = 'tracker'" class="px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-sage-600/10">
+                            Buka Tracker Harian <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                        <button @click="activeTab = 'pembagian'" class="px-4 py-2 bg-white hover:bg-slate-50 dark:bg-sage-800 dark:hover:bg-sage-700 text-slate-700 dark:text-white rounded-xl text-xs font-bold transition-all border border-slate-200 dark:border-sage-900/40">
+                            Lihat Pembagian Halaman
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Premium Decorative Quran Widget -->
+                <div class="bg-gradient-to-br from-sage-50 to-sage-100 dark:from-[#14201a] dark:to-[#151D19] p-6 rounded-2xl border border-sage-200/50 dark:border-sage-900/40 flex flex-col justify-between shadow-sm relative overflow-hidden group">
+                    <div class="absolute -right-10 -top-10 text-9xl text-sage-200/30 dark:text-sage-900/30 pointer-events-none group-hover:rotate-12 transition-transform duration-500">
+                        <i class="fa-solid fa-star-and-crescent"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-semibold text-sage-600 dark:text-sage-400 uppercase tracking-wide">Kutipan Hari Ini</span>
+                        <div class="text-right my-3">
+                            <p class="font-arabic text-2xl text-sage-800 dark:text-sage-200 leading-normal font-medium">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-sage-300 italic font-light leading-relaxed">
+                            "Dan bacalah Al-Qur'an itu dengan perlahan-lahan (tartil)."
+                        </p>
+                        <p class="text-[10px] text-slate-400 dark:text-sage-500 mt-1 font-semibold">
+                            (QS. Al-Muzzammil: 4)
+                        </p>
+                    </div>
+                    <div class="text-xs text-sage-600 dark:text-sage-400 font-bold pt-4 border-t border-sage-200/40 dark:border-sage-900/20 mt-4 flex items-center gap-1.5">
+                        <i class="fa-solid fa-heart text-red-400"></i> Istiqomah bersama Al-Qur'an.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tab 2: Tracker Tabel Tracker Harian -->
+        <div x-show="activeTab === 'tracker'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+            
+            <!-- Filter & Action Bar -->
+            <div class="bg-white dark:bg-[#151D19] p-4 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white">Tabel Tracker Harian</h3>
+                    <p class="text-xs text-slate-400 dark:text-sage-500">Centang saat selesai membaca bagian harian masing-masing.</p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <!-- Date Adjuster Mode -->
+                    <button 
+                        @click="setDatesToToday()" 
+                        class="flex-1 sm:flex-none px-4 py-2 bg-sage-50 hover:bg-sage-100 dark:bg-sage-800 dark:hover:bg-sage-700 text-sage-700 dark:text-white rounded-xl text-xs font-bold transition-all border border-sage-100 dark:border-sage-900/50"
+                    >
+                        <i class="fa-regular fa-calendar-days mr-1.5"></i> Set Tanggal Hari Ini
+                    </button>
+                    <!-- Reset Button with Modal Trigger -->
+                    <button 
+                        @click="openResetModal()" 
+                        class="flex-1 sm:flex-none px-4 py-2 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 rounded-xl text-xs font-bold transition-all border border-red-100 dark:border-red-900/20"
+                    >
+                        <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Semua Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Table Container -->
+            <div class="bg-white dark:bg-[#151D19] rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-sage-50/70 dark:bg-[#1a231f]/60 text-slate-700 dark:text-sage-300 border-b border-sage-100 dark:border-sage-900/30 text-xs font-bold uppercase tracking-wider">
+                                <th class="py-4 px-4 text-center w-16">Hari</th>
+                                <th class="py-4 px-4 w-32">Tanggal</th>
+                                <th class="py-4 px-4 w-20">Juz</th>
+                                <th class="py-4 px-4 text-center w-40">Detail Halaman</th>
+                                <th class="py-4 px-4 text-center w-36 bg-sage-100/30 dark:bg-sage-900/20">Sandi ✓</th>
+                                <th class="py-4 px-4 text-center w-36 bg-warm-100/30 dark:bg-warm-900/20">Fitroh ✓</th>
+                                <th class="py-4 px-4">Catatan & Hambatan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sage-100/60 dark:divide-sage-900/30 text-sm">
+                            <template x-for="(row, idx) in tracker" :key="row.day">
+                                <tr 
+                                    :class="{
+                                        'bg-emerald-50/40 dark:bg-emerald-950/10': row.sandiDone && row.fitrohDone,
+                                        'bg-amber-50/20 dark:bg-amber-950/5': (row.sandiDone && !row.fitrohDone) || (!row.sandiDone && row.fitrohDone),
+                                        'hover:bg-slate-50/50 dark:hover:bg-slate-900/10': !(row.sandiDone && row.fitrohDone)
+                                    }"
+                                    class="transition-colors duration-200"
+                                >
+                                    <!-- Hari -->
+                                    <td class="py-3 px-4 text-center font-bold text-slate-800 dark:text-white">
+                                        <span x-text="row.day" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-sage-900 text-xs"></span>
+                                    </td>
+                                    
+                                    <!-- Tanggal Input -->
+                                    <td class="py-3 px-4">
+                                        <input 
+                                            type="date" 
+                                            x-model="row.date" 
+                                            @change="saveToLocalStorage()"
+                                            class="w-full bg-transparent border-0 focus:ring-2 focus:ring-sage-400 focus:bg-white dark:focus:bg-[#111714] rounded-lg p-1 text-xs text-slate-700 dark:text-sage-200 font-semibold cursor-pointer"
+                                        >
+                                    </td>
+
+                                    <!-- Juz -->
+                                    <td class="py-3 px-4">
+                                        <span class="px-2.5 py-1 bg-sage-50 dark:bg-sage-900/60 text-sage-700 dark:text-sage-300 font-extrabold text-xs rounded-lg border border-sage-100 dark:border-sage-800/40" x-text="'Juz ' + row.juz"></span>
+                                    </td>
+
+                                    <!-- Halaman Range Info -->
+                                    <td class="py-3 px-4 text-center text-xs">
+                                        <button 
+                                            @click="openEditPagesModal(idx)" 
+                                            class="inline-flex flex-col items-center hover:bg-slate-100 dark:hover:bg-sage-900/50 p-1.5 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-sage-800/40 transition-all w-full"
+                                        >
+                                            <div class="flex justify-between w-full text-[10px] text-slate-400 dark:text-sage-500 font-bold mb-0.5">
+                                                <span>S: <span x-text="row.sandiStart + '-' + row.sandiEnd"></span></span>
+                                                <span>F: <span x-text="row.fitrohStart + '-' + row.fitrohEnd"></span></span>
+                                            </div>
+                                            <span class="text-[11px] font-semibold text-slate-600 dark:text-sage-300">
+                                                Halaman <span x-text="row.sandiStart"></span> - <span x-text="row.fitrohEnd"></span> <i class="fa-regular fa-edit ml-1 opacity-60"></i>
+                                            </span>
+                                        </button>
+                                    </td>
+
+                                    <!-- Sandi Checkbox -->
+                                    <td class="py-3 px-4 bg-sage-100/10 dark:bg-sage-900/5">
+                                        <div class="flex items-center justify-center">
+                                            <label class="relative flex items-center justify-center p-2 cursor-pointer group">
+                                                <input 
+                                                    type="checkbox" 
+                                                    x-model="row.sandiDone" 
+                                                    @change="saveToLocalStorage(); triggerConfettiIfComplete(row)"
+                                                    class="peer sr-only"
+                                                >
+                                                <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-sage-950/60 border-2 border-slate-300 dark:border-sage-800 flex items-center justify-center text-transparent peer-checked:text-emerald-600 dark:peer-checked:text-emerald-400 peer-checked:bg-emerald-100 dark:peer-checked:bg-emerald-950/50 peer-checked:border-emerald-500 dark:peer-checked:border-emerald-600 shadow-sm transition-all duration-300 group-hover:scale-105">
+                                                    <i class="fa-solid fa-check text-base"></i>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </td>
+
+                                    <!-- Fitroh Checkbox -->
+                                    <td class="py-3 px-4 bg-warm-100/10 dark:bg-warm-900/5">
+                                        <div class="flex items-center justify-center">
+                                            <label class="relative flex items-center justify-center p-2 cursor-pointer group">
+                                                <input 
+                                                    type="checkbox" 
+                                                    x-model="row.fitrohDone" 
+                                                    @change="saveToLocalStorage(); triggerConfettiIfComplete(row)"
+                                                    class="peer sr-only"
+                                                >
+                                                <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-sage-950/60 border-2 border-slate-300 dark:border-sage-800 flex items-center justify-center text-transparent peer-checked:text-warm-600 dark:peer-checked:text-warm-400 peer-checked:bg-warm-100 dark:peer-checked:bg-warm-950/50 peer-checked:border-warm-500 dark:peer-checked:border-warm-600 shadow-sm transition-all duration-300 group-hover:scale-105">
+                                                    <i class="fa-solid fa-check text-base"></i>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </td>
+
+                                    <!-- Note & Presets -->
+                                    <td class="py-3 px-4">
+                                        <div class="flex items-center gap-2">
+                                            <input 
+                                                type="text" 
+                                                x-model="row.note" 
+                                                @input="saveToLocalStorage()" 
+                                                placeholder="Ketik catatan di sini..."
+                                                class="flex-grow bg-slate-50 dark:bg-sage-900/40 hover:bg-slate-100/60 focus:bg-white dark:focus:bg-[#111714] border border-slate-200 dark:border-sage-900/30 rounded-lg py-1.5 px-3 text-xs focus:ring-2 focus:ring-sage-400 transition-all text-slate-700 dark:text-sage-200"
+                                            >
+                                            
+                                            <!-- Pre-made Notes quick tag dropdown -->
+                                            <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                                                <button 
+                                                    @click="open = !open" 
+                                                    type="button"
+                                                    class="w-7 h-7 flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-sage-800 dark:hover:bg-sage-700 rounded-lg text-slate-500 dark:text-sage-300 transition-all text-xs"
+                                                    title="Pilih Catatan Cepat"
+                                                >
+                                                    <i class="fa-solid fa-tag"></i>
+                                                </button>
+                                                <div 
+                                                    x-show="open" 
+                                                    x-transition 
+                                                    class="absolute right-0 mt-1 w-48 rounded-xl bg-white dark:bg-[#1a231f] border border-slate-200 dark:border-sage-800 shadow-xl z-50 overflow-hidden"
+                                                    style="display: none;"
+                                                >
+                                                    <div class="p-1.5 space-y-1">
+                                                        <span class="block px-2.5 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Catatan Cepat</span>
+                                                        <template x-for="preset in notePresets">
+                                                            <button 
+                                                                @click="setQuickNote(idx, preset.label); open = false"
+                                                                type="button"
+                                                                class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-slate-50 dark:hover:bg-[#22302a] text-slate-700 dark:text-sage-200 flex items-center gap-2"
+                                                            >
+                                                                <span x-text="preset.icon"></span>
+                                                                <span x-text="preset.label"></span>
+                                                            </button>
+                                                        </template>
+                                                        <button 
+                                                            @click="setQuickNote(idx, ''); open = false"
+                                                            type="button"
+                                                            class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 flex items-center gap-2 font-bold"
+                                                        >
+                                                            <i class="fa-solid fa-trash text-[10px]"></i> Hapus Catatan
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tab 3: Detail Pembagian Bacaan -->
+        <div x-show="activeTab === 'pembagian'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+            
+            <div class="bg-white dark:bg-[#151D19] p-6 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-book-open-reader text-sage-500"></i> Detail Pembagian Bacaan
+                    </h3>
+                    <p class="text-xs text-slate-400 dark:text-sage-500 mt-0.5">Alokasi halaman pembacaan harian Sandi & Fitroh dari Juz 1 sampai Juz 30. (Dapat diedit manual)</p>
+                </div>
+                <button @click="resetToDefaultPages()" class="px-4 py-2 bg-sage-50 hover:bg-sage-100 dark:bg-sage-800 dark:hover:bg-sage-700 text-sage-700 dark:text-white rounded-xl text-xs font-bold transition-all border border-sage-100 dark:border-sage-900/50">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset ke Default Halaman
+                </button>
+            </div>
+
+            <!-- Page Division Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <template x-for="(dayData, index) in tracker" :key="dayData.day">
+                    <div 
+                        class="bg-white dark:bg-[#151D19] rounded-2xl border transition-all duration-300 hover:shadow-md hover:border-sage-300 dark:hover:border-sage-700 flex flex-col justify-between overflow-hidden"
+                        :class="dayData.sandiDone && dayData.fitrohDone ? 'border-emerald-200 dark:border-emerald-950/40 bg-emerald-50/10' : 'border-sage-100 dark:border-sage-900/50'"
+                    >
+                        <!-- Top Banner Card -->
+                        <div class="p-4 bg-gradient-to-r from-sage-50 to-sage-100/50 dark:from-[#1a231f]/60 dark:to-[#171d19]/40 border-b border-sage-100 dark:border-sage-900/30 flex justify-between items-center">
+                            <div>
+                                <span class="text-xs font-extrabold text-sage-600 dark:text-sage-400">HARI KE- <span x-text="dayData.day"></span></span>
+                                <h4 class="text-base font-extrabold text-slate-800 dark:text-white mt-0.5" x-text="'Juz ' + dayData.juz"></h4>
+                            </div>
+                            <span 
+                                :class="dayData.sandiDone && dayData.fitrohDone ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300' : (dayData.sandiDone || dayData.fitrohDone ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-sage-900 dark:text-sage-400')"
+                                class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"
+                                x-text="dayData.sandiDone && dayData.fitrohDone ? 'Khatam' : (dayData.sandiDone || dayData.fitrohDone ? 'Sebagian' : 'Belum Mulai')"
+                            ></span>
+                        </div>
+
+                        <!-- Division Content -->
+                        <div class="p-5 space-y-4 flex-grow">
+                            <!-- Sandi Info -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-sage-50 dark:bg-sage-900/80 text-sage-600 dark:text-sage-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-sage-100 dark:border-sage-800/40">S</div>
+                                <div class="flex-grow">
+                                    <div class="flex justify-between items-center">
+                                        <h5 class="text-xs font-bold text-slate-800 dark:text-slate-200">Bagian Sandi</h5>
+                                        <span x-show="dayData.sandiDone" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-circle-check"></i> Selesai
+                                        </span>
+                                    </div>
+                                    <p class="text-sm font-semibold text-slate-600 dark:text-sage-300 mt-1">
+                                        Halaman <span class="text-slate-800 dark:text-white font-extrabold" x-text="dayData.sandiStart"></span> - <span class="text-slate-800 dark:text-white font-extrabold" x-text="dayData.sandiEnd"></span>
+                                    </p>
+                                    <p class="text-[10px] text-slate-400 dark:text-sage-500 mt-0.5" x-text="'Total: ' + (dayData.sandiEnd - dayData.sandiStart + 1) + ' Halaman'"></p>
+                                </div>
+                            </div>
+
+                            <!-- Decorative Divider -->
+                            <div class="border-t border-dashed border-slate-100 dark:border-sage-900/40 my-3"></div>
+
+                            <!-- Fitroh Info -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-warm-50 dark:bg-warm-900/30 text-warm-600 dark:text-warm-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-warm-100 dark:border-warm-900/20">F</div>
+                                <div class="flex-grow">
+                                    <div class="flex justify-between items-center">
+                                        <h5 class="text-xs font-bold text-slate-800 dark:text-slate-200">Bagian Fitroh</h5>
+                                        <span x-show="dayData.fitrohDone" class="text-xs text-warm-600 dark:text-warm-400 font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-circle-check"></i> Selesai
+                                        </span>
+                                    </div>
+                                    <p class="text-sm font-semibold text-slate-600 dark:text-sage-300 mt-1">
+                                        Halaman <span class="text-slate-800 dark:text-white font-extrabold" x-text="dayData.fitrohStart"></span> - <span class="text-slate-800 dark:text-white font-extrabold" x-text="dayData.fitrohEnd"></span>
+                                    </p>
+                                    <p class="text-[10px] text-slate-400 dark:text-sage-500 mt-0.5" x-text="'Total: ' + (dayData.fitrohEnd - dayData.fitrohStart + 1) + ' Halaman'"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Action -->
+                        <div class="p-3 bg-slate-50 dark:bg-sage-900/20 border-t border-sage-100 dark:border-sage-900/30 flex justify-end">
+                            <button 
+                                @click="openEditPagesModal(index)" 
+                                class="px-3 py-1.5 hover:bg-slate-200 dark:hover:bg-sage-800 text-slate-600 dark:text-sage-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all"
+                            >
+                                <i class="fa-regular fa-pen-to-square"></i> Edit Rentang Halaman
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+        </div>
+
+        <!-- Tab 4: Kalender Tadarus -->
+        <div x-show="activeTab === 'kalender'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+            
+            <div class="bg-white dark:bg-[#151D19] p-6 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-sage-500"></i> Kalender Visual Tadarus 30 Hari
+                        </h3>
+                        <p class="text-xs text-slate-400 dark:text-sage-500 mt-0.5">Pantau status khatam harian Anda melalui pemetaan warna spiritual.</p>
+                    </div>
+
+                    <!-- Color Legends -->
+                    <div class="flex flex-wrap gap-2.5">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-sage-300">
+                            <span class="w-3.5 h-3.5 rounded-md bg-emerald-500"></span> Selesai
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-sage-300">
+                            <span class="w-3.5 h-3.5 rounded-md bg-amber-400"></span> Sebagian
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-sage-300">
+                            <span class="w-3.5 h-3.5 rounded-md bg-rose-400"></span> Belum Mulai
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-sage-300">
+                            <span class="w-3.5 h-3.5 rounded-md bg-slate-300 dark:bg-slate-700"></span> Ada Halangan
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Habits-Style Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+                    <template x-for="dayData in tracker" :key="dayData.day">
+                        <div 
+                            class="p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between h-28 cursor-pointer group hover:scale-105"
+                            :class="getCalendarCellClass(dayData)"
+                            @click="selectCalendarDay(dayData)"
+                        >
+                            <div class="flex justify-between items-start">
+                                <span class="text-xs font-black uppercase tracking-wider opacity-60" x-text="'HARI ' + dayData.day"></span>
+                                <i :class="getCalendarCellIcon(dayData)" class="text-sm opacity-80"></i>
+                            </div>
+                            
+                            <div class="mt-2 text-left">
+                                <p class="text-xs font-black" x-text="'Juz ' + dayData.juz"></p>
+                                <p class="text-[10px] opacity-70 mt-0.5 truncate" x-text="dayData.date ? formatDate(dayData.date) : 'Belum Atur Tanggal'"></p>
+                            </div>
+
+                            <div class="mt-2 text-[9px] font-bold uppercase tracking-wider opacity-80 flex gap-1.5 overflow-hidden">
+                                <span :class="dayData.sandiDone ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400 dark:text-sage-600'">S</span>
+                                <span>•</span>
+                                <span :class="dayData.fitrohDone ? 'text-warm-700 dark:text-warm-300' : 'text-slate-400 dark:text-sage-600'">F</span>
+                                <span x-show="dayData.note" class="ml-auto text-slate-500" title="Ada Catatan"><i class="fa-solid fa-sticky-note text-[9px]"></i></span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Quick Day Detail Modal / View on Click -->
+            <div x-show="selectedDay" x-transition class="bg-white dark:bg-[#151D19] p-6 rounded-2xl border border-sage-200 dark:border-sage-900/50 shadow-md" style="display: none;">
+                <div class="flex justify-between items-start border-b border-slate-100 dark:border-sage-900/30 pb-4 mb-4">
+                    <div>
+                        <h4 class="text-lg font-extrabold text-slate-800 dark:text-white" x-text="'Rincian Kegiatan: Hari Ke-' + selectedDay?.day"></h4>
+                        <p class="text-xs text-slate-400 dark:text-sage-500 mt-0.5" x-text="'Menyelesaikan pembacaan Juz ' + selectedDay?.juz + ' pada ' + (selectedDay?.date ? formatDate(selectedDay.date) : 'tanggal yang ditentukan')"></p>
+                    </div>
+                    <button @click="selectedDay = null" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-sage-900 dark:hover:bg-sage-800 flex items-center justify-center text-slate-500 dark:text-sage-300 text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Sandi Status Panel -->
+                    <div class="p-4 rounded-xl border border-sage-100 dark:border-sage-900/50 flex justify-between items-center" :class="selectedDay?.sandiDone ? 'bg-emerald-50/20' : 'bg-slate-50/20'">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-sage-100 dark:bg-sage-900 text-sage-600 dark:text-sage-300 font-bold flex items-center justify-center">S</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-800 dark:text-white">Pembacaan Sandi</h5>
+                                <p class="text-xs text-slate-500 mt-0.5" x-text="'Halaman ' + selectedDay?.sandiStart + ' - ' + selectedDay?.sandiEnd"></p>
+                            </div>
+                        </div>
+                        <button 
+                            @click="toggleSandiCheckbox(selectedDay?.day)"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
+                            :class="selectedDay?.sandiDone ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-200 text-slate-700 hover:bg-slate-300'"
+                            x-text="selectedDay?.sandiDone ? '✓ Selesai' : 'Belum Selesai'"
+                        ></button>
+                    </div>
+
+                    <!-- Fitroh Status Panel -->
+                    <div class="p-4 rounded-xl border border-sage-100 dark:border-sage-900/50 flex justify-between items-center" :class="selectedDay?.fitrohDone ? 'bg-warm-50/20' : 'bg-slate-50/20'">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-warm-100 dark:bg-warm-900/40 text-warm-600 dark:text-warm-300 font-bold flex items-center justify-center">F</div>
+                            <div>
+                                <h5 class="text-xs font-bold text-slate-800 dark:text-white">Pembacaan Fitroh</h5>
+                                <p class="text-xs text-slate-500 mt-0.5" x-text="'Halaman ' + selectedDay?.fitrohStart + ' - ' + selectedDay?.fitrohEnd"></p>
+                            </div>
+                        </div>
+                        <button 
+                            @click="toggleFitrohCheckbox(selectedDay?.day)"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all"
+                            :class="selectedDay?.fitrohDone ? 'bg-warm-100 text-warm-800 hover:bg-warm-200' : 'bg-slate-200 text-slate-700 hover:bg-slate-300'"
+                            x-text="selectedDay?.fitrohDone ? '✓ Selesai' : 'Belum Selesai'"
+                        ></button>
+                    </div>
+                </div>
+
+                <!-- Custom Note Display inside calendar selector -->
+                <div class="mt-4 p-4 bg-slate-50 dark:bg-sage-900/30 rounded-xl border border-slate-100 dark:border-sage-900/20">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-sage-400 uppercase mb-1.5">Catatan Khusus Hari Ini</label>
+                    <input 
+                        type="text" 
+                        x-model="selectedDayNoteInput"
+                        @input="syncCalendarNoteToTracker()"
+                        placeholder="Tambahkan catatan khusus seperti (haid, sakit, sedang di perjalanan, dsb.)"
+                        class="w-full bg-white dark:bg-[#111714] border border-slate-200 dark:border-sage-900/30 focus:ring-2 focus:ring-sage-400 rounded-lg py-2 px-3 text-xs"
+                    >
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tab 5: Riwayat Catatan -->
+        <div x-show="activeTab === 'riwayat'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
+            
+            <div class="bg-white dark:bg-[#151D19] p-6 rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-sage-500"></i> Riwayat & Log Catatan Tadarus
+                    </h3>
+                    <p class="text-xs text-slate-400 dark:text-sage-500 mt-0.5">Seluruh log catatan hambatan maupun keterangan pembacaan Al-Qur'an.</p>
+                </div>
+            </div>
+
+            <!-- Notes List -->
+            <div class="bg-white dark:bg-[#151D19] rounded-2xl border border-sage-100 dark:border-sage-900/50 shadow-sm overflow-hidden">
+                <div class="p-6 space-y-4">
+                    <template x-if="getRowsWithNotes().length === 0">
+                        <div class="text-center py-12 text-slate-400 dark:text-sage-500">
+                            <i class="fa-solid fa-note-sticky text-4xl mb-3 opacity-60"></i>
+                            <p class="text-sm font-semibold">Belum ada catatan yang ditulis.</p>
+                            <p class="text-xs">Catatan yang diisi pada tabel tracker harian akan otomatis terkumpul di halaman ini.</p>
+                        </div>
+                    </template>
+
+                    <template x-if="getRowsWithNotes().length > 0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <template x-for="row in getRowsWithNotes()" :key="row.day">
+                                <div class="p-4 rounded-xl border border-sage-100 dark:border-sage-900/50 bg-slate-50/50 dark:bg-[#1a231f]/40 flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-xs px-2.5 py-1 bg-sage-100 text-sage-800 dark:bg-sage-900 dark:text-sage-300 rounded-lg font-black" x-text="'Juz ' + row.juz"></span>
+                                            <span class="text-[11px] text-slate-400 dark:text-sage-500 font-semibold" x-text="row.date ? formatDate(row.date) : 'Hari ke-' + row.day"></span>
+                                        </div>
+                                        <div class="p-3 bg-white dark:bg-[#111714] rounded-lg border border-slate-100 dark:border-sage-900/30 text-xs italic text-slate-700 dark:text-sage-300 mt-2 flex gap-2">
+                                            <i class="fa-solid fa-quote-left text-sage-400 dark:text-sage-600"></i>
+                                            <span x-text="row.note"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-sage-900/20">
+                                        <span class="text-[10px] text-slate-400 dark:text-sage-500 font-bold uppercase">Status</span>
+                                        <div class="flex gap-1.5 text-[10px] font-bold">
+                                            <span :class="row.sandiDone ? 'text-emerald-600' : 'text-slate-400'" x-text="'Sandi: ' + (row.sandiDone ? '✓' : '✗')"></span>
+                                            <span>|</span>
+                                            <span :class="row.fitrohDone ? 'text-warm-600' : 'text-slate-400'" x-text="'Fitroh: ' + (row.fitrohDone ? '✓' : '✗')"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- PDF Export Template Container (Invisible on UI, Visible on Print) -->
+    <div id="print-view" class="hidden print:block w-full max-w-4xl mx-auto p-8 font-sans">
+        <div class="text-center pb-6 mb-6 border-b-2 border-slate-300">
+            <h1 class="text-3xl font-extrabold text-slate-800 font-serif">Catatan Al-Qur'an Sandi & Fitroh</h1>
+            <p class="text-sm text-slate-500 mt-1">Laporan Khatam Quran Bersama - Program Sinergi 30 Juz</p>
+            <p class="text-xs text-slate-400 mt-0.5" x-text="'Dicetak pada: ' + new Date().toLocaleDateString('id-ID', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})"></p>
+        </div>
+
+        <!-- Print Statistics Overview -->
+        <div class="grid grid-cols-4 gap-4 mb-6 text-center">
+            <div class="p-3 border border-slate-200 rounded-xl">
+                <span class="block text-[10px] text-slate-500 uppercase font-bold">Hari Ke</span>
+                <span class="text-lg font-bold text-slate-800" x-text="getCurrentDayRunning()"></span>
+            </div>
+            <div class="p-3 border border-slate-200 rounded-xl">
+                <span class="block text-[10px] text-slate-500 uppercase font-bold">Total Selesai</span>
+                <span class="text-lg font-bold text-slate-800" x-text="getTotalJuzFinished() + ' Juz'"></span>
+            </div>
+            <div class="p-3 border border-slate-200 rounded-xl">
+                <span class="block text-[10px] text-slate-500 uppercase font-bold">Persentase</span>
+                <span class="text-lg font-bold text-slate-800" x-text="getCompletionPercent() + '%'"></span>
+            </div>
+            <div class="p-3 border border-slate-200 rounded-xl">
+                <span class="block text-[10px] text-slate-500 uppercase font-bold">Sisa Hari</span>
+                <span class="text-lg font-bold text-slate-800" x-text="getDaysLeft() + ' Hari'"></span>
+            </div>
+        </div>
+
+        <!-- Print Table Grid -->
+        <table class="w-full text-left border-collapse border border-slate-300 text-xs">
+            <thead>
+                <tr class="bg-slate-100 text-slate-700 font-bold uppercase border-b border-slate-300">
+                    <th class="p-3 border border-slate-300 text-center w-12">Hari</th>
+                    <th class="p-3 border border-slate-300 w-24">Tanggal</th>
+                    <th class="p-3 border border-slate-300 w-16">Juz</th>
+                    <th class="p-3 border border-slate-300 w-44">Halaman Sandi & Fitroh</th>
+                    <th class="p-3 border border-slate-300 text-center w-20">Sandi</th>
+                    <th class="p-3 border border-slate-300 text-center w-20">Fitroh</th>
+                    <th class="p-3 border border-slate-300">Catatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template x-for="row in tracker" :key="row.day">
+                    <tr class="border-b border-slate-200">
+                        <td class="p-3 border border-slate-300 text-center font-bold" x-text="row.day"></td>
+                        <td class="p-3 border border-slate-300 font-medium" x-text="row.date ? formatDate(row.date) : '-'"></td>
+                        <td class="p-3 border border-slate-300 font-bold text-slate-700" x-text="'Juz ' + row.juz"></td>
+                        <td class="p-3 border border-slate-300 text-slate-600">
+                            Sandi: <span x-text="row.sandiStart + '-' + row.sandiEnd"></span><br>
+                            Fitroh: <span x-text="row.fitrohStart + '-' + row.fitrohEnd"></span>
+                        </td>
+                        <td class="p-3 border border-slate-300 text-center font-bold text-emerald-700" x-text="row.sandiDone ? 'SELESAI' : 'BELUM'"></td>
+                        <td class="p-3 border border-slate-300 text-center font-bold text-emerald-700" x-text="row.fitrohDone ? 'SELESAI' : 'BELUM'"></td>
+                        <td class="p-3 border border-slate-300 italic text-slate-500" x-text="row.note || '-'"></td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+
+        <!-- Print Footer -->
+        <div class="mt-8 text-center pt-6 border-t border-slate-300 text-xs text-slate-400">
+            <p class="font-serif italic font-medium">"Dan bacalah Al-Qur'an dengan tartil."</p>
+            <p class="mt-1">(QS. Al-Muzzammil: 4)</p>
+            <p class="mt-2 text-[10px]">Tadarus Bersama Sandi & Fitroh - Istiqomah di Setiap Halaman.</p>
+        </div>
+    </div>
+
+    <!-- Reset Modal Backdrop -->
+    <div 
+        x-show="showResetModal" 
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-all duration-300"
+        x-cloak
+    >
+        <div 
+            @click.outside="showResetModal = false"
+            class="bg-white dark:bg-[#151D19] rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 dark:border-sage-900/40 text-center space-y-4"
+        >
+            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            
+            <div class="space-y-2">
+                <h4 class="text-lg font-extrabold text-slate-800 dark:text-white">Reset Semua Data?</h4>
+                <p class="text-xs text-slate-500 dark:text-sage-400 leading-relaxed">
+                    Tindakan ini akan menghapus semua progres tadarus, tanda selesai, tanggal, dan seluruh riwayat catatan Sandi & Fitroh. Data tidak dapat dipulihkan.
+                </p>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button 
+                    @click="showResetModal = false" 
+                    type="button"
+                    class="flex-1 px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-sage-900 dark:hover:bg-sage-800 text-slate-700 dark:text-white rounded-xl text-xs font-bold transition-all"
+                >
+                    Kembali
+                </button>
+                <button 
+                    @click="resetAllTrackerData()" 
+                    type="button"
+                    class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-red-600/10"
+                >
+                    Ya, Reset Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Pages Modal -->
+    <div 
+        x-show="showEditPagesModal" 
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-all duration-300"
+        x-cloak
+    >
+        <div 
+            @click.outside="showEditPagesModal = false"
+            class="bg-white dark:bg-[#151D19] rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-100 dark:border-sage-900/40 space-y-4"
+        >
+            <div class="flex justify-between items-start border-b border-slate-100 dark:border-sage-900/30 pb-3">
+                <div>
+                    <h4 class="text-base font-extrabold text-slate-800 dark:text-white">Edit Pembagian Halaman</h4>
+                    <p class="text-[11px] text-slate-400 dark:text-sage-500" x-text="'Mengatur halaman harian untuk Hari ke-' + (editingPageIndex !== null ? tracker[editingPageIndex].day : '') + ' (Juz ' + (editingPageIndex !== null ? tracker[editingPageIndex].juz : '') + ')'"></p>
+                </div>
+                <button @click="showEditPagesModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <template x-if="editingPageIndex !== null">
+                <div class="space-y-4 text-xs">
+                    <!-- Sandi inputs -->
+                    <div class="space-y-2 p-3.5 bg-sage-50/50 dark:bg-[#1a231f]/40 rounded-2xl border border-sage-100 dark:border-sage-900/20">
+                        <span class="block text-[10px] font-bold text-sage-600 dark:text-sage-400 uppercase tracking-widest mb-1">Porsi Sandi (Setengah Juz Awal)</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-semibold mb-1">Halaman Awal</label>
+                                <input type="number" x-model.number="tracker[editingPageIndex].sandiStart" class="w-full bg-white dark:bg-[#111714] border border-slate-200 dark:border-sage-900/30 rounded-lg p-2 text-xs font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-semibold mb-1">Halaman Akhir</label>
+                                <input type="number" x-model.number="tracker[editingPageIndex].sandiEnd" class="w-full bg-white dark:bg-[#111714] border border-slate-200 dark:border-sage-900/30 rounded-lg p-2 text-xs font-bold text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fitroh inputs -->
+                    <div class="space-y-2 p-3.5 bg-warm-50/20 dark:bg-[#1a231f]/20 rounded-2xl border border-warm-100/40 dark:border-sage-900/20">
+                        <span class="block text-[10px] font-bold text-warm-600 dark:text-warm-400 uppercase tracking-widest mb-1">Porsi Fitroh (Setengah Juz Akhir)</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-semibold mb-1">Halaman Awal</label>
+                                <input type="number" x-model.number="tracker[editingPageIndex].fitrohStart" class="w-full bg-white dark:bg-[#111714] border border-slate-200 dark:border-sage-900/30 rounded-lg p-2 text-xs font-bold text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 font-semibold mb-1">Halaman Akhir</label>
+                                <input type="number" x-model.number="tracker[editingPageIndex].fitrohEnd" class="w-full bg-white dark:bg-[#111714] border border-slate-200 dark:border-sage-900/30 rounded-lg p-2 text-xs font-bold text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <div class="flex gap-3 pt-2">
+                <button 
+                    @click="showEditPagesModal = false" 
+                    type="button"
+                    class="flex-1 px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-sage-900 dark:hover:bg-sage-800 text-slate-700 dark:text-white rounded-xl text-xs font-bold transition-all"
+                >
+                    Batal
+                </button>
+                <button 
+                    @click="savePageEdits()" 
+                    type="button"
+                    class="flex-1 px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-sage-600/10"
+                >
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom beautiful Toast / Notification HUD -->
+    <div 
+        class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none no-print"
+        x-show="toasts.length > 0"
+        x-cloak
+    >
+        <template x-for="toast in toasts" :key="toast.id">
+            <div 
+                x-transition:enter="transition ease-out duration-300 transform" 
+                x-transition:enter-start="translate-y-4 opacity-0 scale-95" 
+                x-transition:enter-end="translate-y-0 opacity-100 scale-100" 
+                x-transition:leave="transition ease-in duration-200 transform" 
+                x-transition:leave-start="opacity-100 scale-100" 
+                x-transition:leave-end="opacity-0 scale-95"
+                class="pointer-events-auto flex items-center gap-3 px-4.5 py-3 rounded-2xl bg-white dark:bg-[#151D19] border border-slate-100 dark:border-sage-900/50 shadow-2xl max-w-xs animate-bounce-short"
+                :class="toast.type === 'success' ? 'border-l-4 border-l-emerald-500' : 'border-l-4 border-l-rose-500'"
+            >
+                <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" :class="toast.type === 'success' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'">
+                    <i :class="toast.type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation'"></i>
+                </div>
+                <div class="flex-grow">
+                    <p class="text-xs font-bold text-slate-800 dark:text-white" x-text="toast.title"></p>
+                    <p class="text-[10px] text-slate-500 dark:text-sage-400/80 mt-0.5" x-text="toast.message"></p>
+                </div>
+                <button @click="dismissToast(toast.id)" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-[10px] p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <!-- App Footer -->
+    <footer class="border-t border-sage-100 dark:border-sage-900/40 bg-white dark:bg-[#151D19] py-8 mt-12 transition-colors duration-300 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            
+            <!-- Islamic Quote/Hadith -->
+            <div class="space-y-1.5 max-w-md mx-auto">
+                <p class="font-serif italic font-medium text-slate-600 dark:text-sage-300 text-sm sm:text-base">
+                    "Dan bacalah Al-Qur'an dengan tartil."
+                </p>
+                <p class="text-xs text-slate-400 dark:text-sage-500 font-bold">
+                    (QS. Al-Muzzammil: 4)
+                </p>
+            </div>
+
+            <div class="h-px w-20 bg-gradient-to-r from-transparent via-sage-300 dark:via-sage-700 to-transparent mx-auto my-3"></div>
+
+            <!-- Team Note -->
+            <div class="space-y-1">
+                <p class="text-xs text-slate-500 dark:text-sage-400 font-semibold">
+                    Dibuat untuk perjalanan khatam Al-Qur'an Sandi & Fitroh.
+                </p>
+                <p class="text-[10px] text-slate-400 dark:text-sage-600">
+                    Semoga Allah senantiasa melimpahkan berkah, rahmat, dan ketenangan jiwa di setiap huruf yang dibaca.
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- Application Logic Script -->
+    <script>
+        function quranTrackerApp() {
+            return {
+                // UI & State Variables
+                activeTab: 'dashboard',
+                darkMode: false,
+                tracker: [],
+                showResetModal: false,
+                showEditPagesModal: false,
+                editingPageIndex: null,
+                selectedDay: null,
+                selectedDayNoteInput: '',
+                toasts: [],
+                
+                // Note Preset Lists
+                notePresets: [
+                    { icon: '🌸', label: 'Haid' },
+                    { icon: '🤒', label: 'Sakit' },
+                    { icon: '✈️', label: 'Perjalanan' },
+                    { icon: '⌛', label: 'Tidak Sempat' },
+                    { icon: '🔄', label: 'Qadha Bacaan' }
+                ],
+
+                // Core Initialization
+                initApp() {
+                    // Dark theme memory recovery
+                    this.darkMode = localStorage.getItem('quran_tracker_dark_mode') === 'true';
+                    
+                    // Recover or populate tracker data
+                    const savedData = localStorage.getItem('quran_tracker_data');
+                    if (savedData) {
+                        try {
+                            this.tracker = JSON.parse(savedData);
+                        } catch (e) {
+                            this.generateInitialData();
+                        }
+                    } else {
+                        this.generateInitialData();
+                    }
+                },
+
+                // Generate default 30-day template with authentic page configurations
+                generateInitialData() {
+                    const data = [];
+                    const todayStr = new Date().toISOString().split('T')[0];
+
+                    for (let day = 1; day <= 30; day++) {
+                        // Approximate Quran pages for Juz N (604 total pages, about 20 pages per juz)
+                        // Standard equation: Start Page = (N-1)*20 + 2, except for special cases but this matches beautifully
+                        // Let's create an elegant, authentic sequence
+                        const juzStartPage = (day - 1) * 20 + 2;
+                        const juzEndPage = day * 20 + 1;
+                        
+                        // Dividing equal portions (10 pages each)
+                        const sandiStart = juzStartPage;
+                        const sandiEnd = juzStartPage + 9;
+                        const fitrohStart = juzStartPage + 10;
+                        const fitrohEnd = juzEndPage;
+
+                        // Create chronological dates
+                        const itemDate = new Date();
+                        itemDate.setDate(itemDate.getDate() + (day - 1));
+                        const dateString = itemDate.toISOString().split('T')[0];
+
+                        data.push({
+                            day: day,
+                            date: dateString,
+                            juz: day,
+                            sandiStart: sandiStart,
+                            sandiEnd: sandiEnd,
+                            fitrohStart: fitrohStart,
+                            fitrohEnd: fitrohEnd,
+                            sandiDone: false,
+                            fitrohDone: false,
+                            note: ''
+                        });
+                    }
+                    this.tracker = data;
+                    this.saveToLocalStorage();
+                },
+
+                // Auto-syncing updates
+                saveToLocalStorage() {
+                    localStorage.setItem('quran_tracker_data', JSON.stringify(this.tracker));
+                },
+
+                // Quick Note tags loader
+                setQuickNote(index, label) {
+                    this.tracker[index].note = label;
+                    this.saveToLocalStorage();
+                    this.pushToast('success', 'Catatan Diperbarui', `Mengatur catatan Hari ke-${this.tracker[index].day} menjadi "${label || 'Kosong'}"`);
+                },
+
+                // Toggle Dark/Light Mode
+                toggleTheme() {
+                    this.darkMode = !this.darkMode;
+                    localStorage.setItem('quran_tracker_dark_mode', this.darkMode);
+                    this.pushToast('success', 'Tema Diubah', `Berhasil mengganti ke mode ${this.darkMode ? 'Gelap' : 'Terang'}`);
+                },
+
+                // Reset modal control
+                openResetModal() {
+                    this.showResetModal = true;
+                },
+
+                resetAllTrackerData() {
+                    this.generateInitialData();
+                    this.showResetModal = false;
+                    this.selectedDay = null;
+                    this.pushToast('success', 'Reset Berhasil', 'Seluruh data tadarus Al-Qur\'an berhasil dikembalikan ke pengaturan awal.');
+                },
+
+                // Date synchronizer (Align sequence beginning with today)
+                setDatesToToday() {
+                    const today = new Date();
+                    this.tracker.forEach((row, i) => {
+                        const nextDate = new Date(today);
+                        nextDate.setDate(today.getDate() + i);
+                        row.date = nextDate.toISOString().split('T')[0];
+                    });
+                    this.saveToLocalStorage();
+                    this.pushToast('success', 'Tanggal Diatur Ulang', 'Seluruh tanggal tadarus berhasil disejajarkan mulai hari ini.');
+                },
+
+                // Reset manual page numbers to authentic default sequence
+                resetToDefaultPages() {
+                    this.tracker.forEach((row, idx) => {
+                        const juzStartPage = (row.day - 1) * 20 + 2;
+                        const juzEndPage = row.day * 20 + 1;
+                        
+                        row.sandiStart = juzStartPage;
+                        row.sandiEnd = juzStartPage + 9;
+                        row.fitrohStart = juzStartPage + 10;
+                        row.fitrohEnd = juzEndPage;
+                    });
+                    this.saveToLocalStorage();
+                    this.pushToast('success', 'Reset Halaman Berhasil', 'Seluruh pembagian rentang halaman telah dikembalikan ke standar.');
+                },
+
+                // Modal - Edit Pages Range
+                openEditPagesModal(index) {
+                    this.editingPageIndex = index;
+                    this.showEditPagesModal = true;
+                },
+
+                savePageEdits() {
+                    this.saveToLocalStorage();
+                    this.showEditPagesModal = false;
+                    this.editingPageIndex = null;
+                    this.pushToast('success', 'Halaman Diperbarui', 'Perubahan rentang pembacaan berhasil disimpan.');
+                },
+
+                // Interactive Calendar Block Selectors
+                selectCalendarDay(dayData) {
+                    this.selectedDay = dayData;
+                    this.selectedDayNoteInput = dayData.note;
+                },
+
+                syncCalendarNoteToTracker() {
+                    if (this.selectedDay) {
+                        const match = this.tracker.find(d => d.day === this.selectedDay.day);
+                        if (match) {
+                            match.note = this.selectedDayNoteInput;
+                            this.saveToLocalStorage();
+                        }
+                    }
+                },
+
+                toggleSandiCheckbox(dayNumber) {
+                    const row = this.tracker.find(r => r.day === dayNumber);
+                    if (row) {
+                        row.sandiDone = !row.sandiDone;
+                        this.saveToLocalStorage();
+                        this.triggerConfettiIfComplete(row);
+                    }
+                },
+
+                toggleFitrohCheckbox(dayNumber) {
+                    const row = this.tracker.find(r => r.day === dayNumber);
+                    if (row) {
+                        row.fitrohDone = !row.fitrohDone;
+                        this.saveToLocalStorage();
+                        this.triggerConfettiIfComplete(row);
+                    }
+                },
+
+                // Dynamic Analytics Computations
+                getCurrentDayRunning() {
+                    // Return first day that is not fully done, or 30 if all completed
+                    const unfinished = this.tracker.find(row => !(row.sandiDone && row.fitrohDone));
+                    return unfinished ? unfinished.day : 30;
+                },
+
+                getCurrentJuzRunning() {
+                    // Same as current day running since each day is exactly 1 Juz
+                    return this.getCurrentDayRunning();
+                },
+
+                getCurrentDayText() {
+                    const currentDay = this.getCurrentDayRunning();
+                    const match = this.tracker.find(d => d.day === currentDay);
+                    if (match && match.date) {
+                        return `Hari ke-${currentDay} (${this.formatDate(match.date)})`;
+                    }
+                    return `Hari ke-${currentDay}`;
+                },
+
+                getTotalJuzFinished() {
+                    return this.tracker.filter(row => row.sandiDone && row.fitrohDone).length;
+                },
+
+                getCompletionPercent() {
+                    const finished = this.getTotalJuzFinished();
+                    return Math.round((finished / 30) * 100);
+                },
+
+                getDaysLeft() {
+                    return 30 - this.getTotalJuzFinished();
+                },
+
+                // Contributions calculations
+                getSandiPercentage() {
+                    const completed = this.tracker.filter(row => row.sandiDone).length;
+                    return Math.round((completed / 30) * 100);
+                },
+
+                getSandiStatsText() {
+                    const completed = this.tracker.filter(row => row.sandiDone).length;
+                    return `${completed} dari 30 Setengah Juz`;
+                },
+
+                getFitrohPercentage() {
+                    const completed = this.tracker.filter(row => row.fitrohDone).length;
+                    return Math.round((completed / 30) * 100);
+                },
+
+                getFitrohStatsText() {
+                    const completed = this.tracker.filter(row => row.fitrohDone).length;
+                    return `${completed} dari 30 Setengah Juz`;
+                },
+
+                getRowsWithNotes() {
+                    return this.tracker.filter(row => row.note && row.note.trim() !== '');
+                },
+
+                // Calendar Dynamic Aesthetic Classes
+                getCalendarCellClass(dayData) {
+                    const isSandiDone = dayData.sandiDone;
+                    const isFitrohDone = dayData.fitrohDone;
+                    const noteLower = dayData.note ? dayData.note.toLowerCase() : '';
+                    
+                    // Obstacle Keywords check
+                    const hasObstacle = noteLower.includes('haid') || noteLower.includes('sakit') || noteLower.includes('halangan');
+
+                    if (hasObstacle) {
+                        return 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-slate-300';
+                    } else if (isSandiDone && isFitrohDone) {
+                        return 'bg-emerald-500 text-white border-emerald-400 hover:bg-emerald-600 shadow-md shadow-emerald-500/10 dark:shadow-none';
+                    } else if (isSandiDone || isFitrohDone) {
+                        return 'bg-amber-400 text-slate-900 border-amber-300 hover:bg-amber-500';
+                    } else {
+                        return 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100 hover:border-rose-300 dark:bg-rose-950/10 dark:text-rose-400 dark:border-rose-950/30';
+                    }
+                },
+
+                getCalendarCellIcon(dayData) {
+                    const isSandiDone = dayData.sandiDone;
+                    const isFitrohDone = dayData.fitrohDone;
+                    const noteLower = dayData.note ? dayData.note.toLowerCase() : '';
+                    const hasObstacle = noteLower.includes('haid') || noteLower.includes('sakit') || noteLower.includes('halangan');
+
+                    if (hasObstacle) {
+                        return 'fa-solid fa-person-breastfeeding'; // representation indicator
+                    } else if (isSandiDone && isFitrohDone) {
+                        return 'fa-solid fa-circle-check';
+                    } else if (isSandiDone || isFitrohDone) {
+                        return 'fa-solid fa-circle-play';
+                    } else {
+                        return 'fa-regular fa-circle';
+                    }
+                },
+
+                // Trigger celebration feedback without using heavy libraries
+                triggerConfettiIfComplete(row) {
+                    if (row.sandiDone && row.fitrohDone) {
+                        this.pushToast('success', 'Juz Selesai!', `MasyaAllah! Juz ${row.juz} berhasil dikhatamkan bersama hari ini.`);
+                    }
+                },
+
+                // In-App Modern Alert Toast Handler
+                pushToast(type, title, message) {
+                    const id = Date.now() + Math.random().toString(36).substr(2, 5);
+                    this.toasts.push({ id, type, title, message });
+                    
+                    // Auto-delete after 4 seconds
+                    setTimeout(() => {
+                        this.dismissToast(id);
+                    }, 4000);
+                },
+
+                dismissToast(id) {
+                    this.toasts = this.toasts.filter(t => t.id !== id);
+                },
+
+                // Export to PDF via clean and structured Window Printing layout
+                exportToPDF() {
+                    this.pushToast('success', 'Mempersiapkan PDF', 'Membuka dialog pencetakan. Gunakan opsi "Simpan sebagai PDF" di browser Anda.');
+                    setTimeout(() => {
+                        window.print();
+                    }, 500);
+                },
+
+                // Date Formatter Util
+                formatDate(dateStr) {
+                    if (!dateStr) return '';
+                    const event = new Date(dateStr);
+                    const options = { weekday: 'short', day: 'numeric', month: 'short' };
+                    return event.toLocaleDateString('id-ID', options);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
